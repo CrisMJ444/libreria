@@ -62,6 +62,9 @@
         .pie { border-top: 1px solid var(--line); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
         .borrar { background: none; border: none; color: #c2410c; font-size: 13px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
         .borrar:hover { background: #fff1e6; }
+        .editar { background: none; border: none; color: #5b45d6; font-size: 13px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+        .editar:hover { background: #efeaff; }
+        .acciones { display: flex; gap: 4px; }
         .vacio { text-align: center; color: var(--muted); padding: 48px 0; font-size: 16px; }
 
         dialog { border: none; border-radius: 20px; padding: 0; width: min(460px, 92vw); box-shadow: 0 30px 80px rgba(20,16,70,.35); }
@@ -91,8 +94,7 @@
                 </div>
             </div>
             <h1>Catálogo de libros</h1>
-            <p>Consulta, agrega y administra tu colección.</p>
-           
+            <p>Consulta, agrega y administra tu colección de libros.</p>
         </div>
     </header>
 
@@ -119,7 +121,7 @@
 
             <section class="grid" id="grid">
                 @foreach ($libros as $libro)
-                    <article class="libro" data-id="{{ $libro->id }}" data-titulo="{{ $libro->titulo }}" data-idioma="{{ $libro->idioma }}" data-buscar="{{ mb_strtolower($libro->titulo . ' ' . $libro->autor . ' ' . $libro->editorial . ' ' . $libro->coleccion) }}">
+                    <article class="libro" data-id="{{ $libro->id }}" data-titulo="{{ $libro->titulo }}" data-autor="{{ $libro->autor }}" data-editorial="{{ $libro->editorial }}" data-coleccion="{{ $libro->coleccion }}" data-portada="{{ $libro->portada }}" data-idioma="{{ $libro->idioma }}" data-buscar="{{ mb_strtolower($libro->titulo . ' ' . $libro->autor . ' ' . $libro->editorial . ' ' . $libro->coleccion) }}">
                         <div class="portada c{{ $libro->id % 6 }}">{{ mb_strtoupper(mb_substr($libro->titulo, 0, 1)) }}
                             @if ($libro->portada)
                                 <img src="{{ $libro->portada }}" alt="Portada de {{ $libro->titulo }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -138,7 +140,10 @@
                         </div>
                         <div class="pie">
                             <span>ID {{ $libro->id }}</span>
-                            <button type="button" class="borrar">Eliminar</button>
+                            <span class="acciones">
+                                <button type="button" class="editar">Editar</button>
+                                <button type="button" class="borrar">Eliminar</button>
+                            </span>
                         </div>
                     </article>
                 @endforeach
@@ -148,12 +153,12 @@
         </div>
     </main>
 
-   
+    <footer>Proyecto U3 &middot; Laravel + Eloquent ORM + MySQL</footer>
 
     <dialog id="modal">
         <form class="modal" id="form" method="dialog">
-            <h2>Nuevo libro</h2>
-            <p class="sub">Se guardará mediante POST /api/v1/libros</p>
+            <h2 id="modal-titulo">Nuevo libro</h2>
+            <p class="sub" id="modal-sub">Se guardará mediante POST /api/v1/libros</p>
             <label for="f-titulo">Título</label>
             <input id="f-titulo" name="titulo" required maxlength="255">
             <label for="f-autor">Autor</label>
@@ -198,11 +203,24 @@
         var modal = document.getElementById('modal');
         var form = document.getElementById('form');
         var errores = document.getElementById('errores');
-        document.getElementById('nuevo').addEventListener('click', function () {
+        var editId = null;
+        function abrirModal(libro) {
             form.reset();
             errores.hidden = true;
+            editId = libro ? libro.dataset.id : null;
+            document.getElementById('modal-titulo').textContent = libro ? 'Editar libro' : 'Nuevo libro';
+            document.getElementById('modal-sub').textContent = libro
+                ? 'Se guardará mediante PUT /api/v1/libros/' + editId
+                : 'Se guardará mediante POST /api/v1/libros';
+            document.getElementById('guardar').textContent = libro ? 'Guardar cambios' : 'Guardar libro';
+            if (libro) {
+                ['titulo', 'autor', 'editorial', 'idioma', 'coleccion', 'portada'].forEach(function (k) {
+                    document.getElementById('f-' + k).value = libro.dataset[k] || '';
+                });
+            }
             modal.showModal();
-        });
+        }
+        document.getElementById('nuevo').addEventListener('click', function () { abrirModal(null); });
         document.getElementById('cancelar').addEventListener('click', function () { modal.close(); });
 
         form.addEventListener('submit', function (e) {
@@ -210,14 +228,14 @@
             var datos = {};
             new FormData(form).forEach(function (v, k) { datos[k] = v === '' ? null : v; });
             errores.hidden = true;
-            fetch('/api/v1/libros', {
-                method: 'POST',
+            fetch(editId ? '/api/v1/libros/' + editId : '/api/v1/libros', {
+                method: editId ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify(datos)
             }).then(function (r) {
                 return r.json().then(function (j) { return { status: r.status, body: j }; });
             }).then(function (res) {
-                if (res.status === 201) { window.location.reload(); return; }
+                if (res.status === 201 || res.status === 200) { window.location.reload(); return; }
                 var msgs = [];
                 if (res.body.errors) {
                     Object.keys(res.body.errors).forEach(function (k) { msgs = msgs.concat(res.body.errors[k]); });
@@ -233,8 +251,9 @@
         });
 
         document.getElementById('grid').addEventListener('click', function (e) {
-            if (!e.target.classList.contains('borrar')) { return; }
             var c = e.target.closest('.libro');
+            if (e.target.classList.contains('editar')) { abrirModal(c); return; }
+            if (!e.target.classList.contains('borrar')) { return; }
             if (!confirm('¿Eliminar "' + c.dataset.titulo + '"?')) { return; }
             fetch('/api/v1/libros/' + c.dataset.id, { method: 'DELETE', headers: { 'Accept': 'application/json' } })
                 .then(function (r) {
