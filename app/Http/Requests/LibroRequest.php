@@ -23,6 +23,7 @@ class LibroRequest extends FormRequest
             'autor' => ['required', 'string', 'max:255'],
             'idioma' => ['required', 'string', 'max:100'],
             'coleccion' => ['nullable', 'string', 'max:255'],
+            'portada' => ['nullable', 'url', 'max:2048'],
         ];
     }
 
@@ -32,6 +33,7 @@ class LibroRequest extends FormRequest
             'required' => 'El campo :attribute es obligatorio.',
             'string' => 'El campo :attribute debe ser texto.',
             'max' => 'El campo :attribute no debe superar :max caracteres.',
+            'url' => 'El campo :attribute debe ser una URL válida (por ejemplo, https://sitio.com/portada.jpg).',
         ];
     }
 }

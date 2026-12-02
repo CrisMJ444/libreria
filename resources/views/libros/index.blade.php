@@ -43,7 +43,8 @@
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
         .libro { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
         .libro:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(46,36,144,.14); }
-        .portada { height: 120px; display: grid; place-items: center; color: rgba(255,255,255,.95); font-size: 54px; font-weight: 700; position: relative; }
+        .portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .portada { height: 200px; overflow: hidden; display: grid; place-items: center; color: rgba(255,255,255,.95); font-size: 54px; font-weight: 700; position: relative; }
         .portada::after { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 8px; background: rgba(0,0,0,.14); }
         .c0 { background: linear-gradient(135deg, #5b4bdb, #8b5cf6); }
         .c1 { background: linear-gradient(135deg, #0ea5a4, #22c55e); }
@@ -90,8 +91,8 @@
                 </div>
             </div>
             <h1>Catálogo de libros</h1>
-            <p>Consulta, agrega y administra tu colección. Esta página consume la API REST del proyecto.</p>
-            <span class="pill">API activa &middot; /api/v1/libros</span>
+            <p>Consulta, agrega y administra tu colección.</p>
+           
         </div>
     </header>
 
@@ -119,7 +120,11 @@
             <section class="grid" id="grid">
                 @foreach ($libros as $libro)
                     <article class="libro" data-id="{{ $libro->id }}" data-titulo="{{ $libro->titulo }}" data-idioma="{{ $libro->idioma }}" data-buscar="{{ mb_strtolower($libro->titulo . ' ' . $libro->autor . ' ' . $libro->editorial . ' ' . $libro->coleccion) }}">
-                        <div class="portada c{{ $libro->id % 6 }}">{{ mb_strtoupper(mb_substr($libro->titulo, 0, 1)) }}</div>
+                        <div class="portada c{{ $libro->id % 6 }}">{{ mb_strtoupper(mb_substr($libro->titulo, 0, 1)) }}
+                            @if ($libro->portada)
+                                <img src="{{ $libro->portada }}" alt="Portada de {{ $libro->titulo }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+                            @endif
+                        </div>
                         <div class="cuerpo">
                             <h3>{{ $libro->titulo }}</h3>
                             <span class="autor">{{ $libro->autor }}</span>
@@ -143,7 +148,7 @@
         </div>
     </main>
 
-    <footer>Proyecto U3 &middot; Laravel + Eloquent ORM + MySQL</footer>
+   
 
     <dialog id="modal">
         <form class="modal" id="form" method="dialog">
@@ -159,6 +164,8 @@
             <input id="f-idioma" name="idioma" required maxlength="100" placeholder="Español">
             <label for="f-coleccion">Colección o serie (opcional)</label>
             <input id="f-coleccion" name="coleccion" maxlength="255">
+            <label for="f-portada">URL de la portada (opcional)</label>
+            <input id="f-portada" name="portada" type="url" maxlength="2048" placeholder="https://sitio.com/portada.jpg">
             <div class="err" id="errores" hidden></div>
             <div class="acc">
                 <button type="button" class="btn sec" id="cancelar">Cancelar</button>

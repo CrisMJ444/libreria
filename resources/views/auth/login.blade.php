@@ -46,9 +46,9 @@
         <div class="marca"><span class="logo">&#128214;</span> Biblioteca</div>
         <div class="texto">
             <h1>Tu catálogo de libros, en un solo lugar.</h1>
-            <p>Administra títulos, autores y colecciones con una API REST construida en Laravel.</p>
+            <p>Administra títulos, autores y colecciones.</p>
         </div>
-        <div class="pie">Proyecto U3 &middot; Laravel + Eloquent + MySQL</div>
+       
         <div class="lomos"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
 
@@ -72,7 +72,7 @@
                 <button type="submit">Entrar</button>
             </form>
 
-            <p class="hint">Cuenta de prueba: <b>admin@libros.test</b> &middot; <b>admin123</b></p>
+            
         </div>
     </section>
 </body>

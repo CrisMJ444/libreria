@@ -18,5 +18,6 @@ class Libro extends Model
         'autor',
         'idioma',
         'coleccion',
+        'portada',
     ];
 }
